@@ -27,7 +27,7 @@ tela no navegador, em desktop e em 390 px de largura.
 - `docs/arquitetura.md`: pastas, rotas e fluxo de dados
 - `docs/banco-de-dados.md`: tabelas, RLS, RPCs e migrations
 - `docs/regras-de-negocio.md`: tipos de lista e de presente, reservas, limites
-- `docs/rodada-3-convite.md`: rodada "convite + lista" (pronta, falta publicar) e a rodada 4
+- `docs/rodada-3-convite.md`: rodada "convite + lista" (publicada) e a rodada 4
 
 Se o `README.md` da raiz divergir de `docs/`, vale `docs/`: ele ainda cita o modo offline com
 localStorage e a função `reserve-gift`, que não existem mais.

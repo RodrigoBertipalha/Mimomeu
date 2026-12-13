@@ -1,7 +1,7 @@
 # Rodada 3 — "Convite + lista"
 
-Planejada em 25/10/2026. Estado em 12/12/2026: **etapas 0 a 5 implementadas e testadas
-localmente; falta aplicar a migration, publicar e verificar em produção.**
+Planejada em 25/10/2026. Estado: **etapas 0 a 5 publicadas em 13/12/2026.**
+Falta testar em produção, logado, o editor e o envio da foto de capa.
 
 O que mudou em relação ao plano:
 
@@ -125,7 +125,7 @@ na capa, pedir para refazer, porque o título do evento vai por cima.
 - Ornamento: *Guirlanda horizontal de ramos de pinheiro com estrelas e brilhos dourados, fundo
   totalmente transparente, 1200×400.*
 
-## Etapa 1 — Modelo de dados (feita, falta publicar)
+## Etapa 1 — Modelo de dados (feita)
 
 Migration `202612120001_invite_round3.sql`:
 
@@ -139,26 +139,26 @@ Migration `202612120001_invite_round3.sql`:
 Código: tipo `WishlistAppearance` em `src/types/wishlist.ts`; mapeamento em
 `src/services/wishlistRepository.ts`.
 
-## Etapa 2 — Temas e nova página do convidado (feita, falta publicar)
+## Etapa 2 — Temas e nova página do convidado (feita)
 
 - `src/themes/inviteThemes.ts`: os 6 temas como variáveis CSS + `getInviteTheme()`.
 - `PublicPreview.tsx` reescrito em seções: `InviteHero` (capa, título, data, contagem
   regressiva, mensagem), `EventDetails` (local com "Como chegar", "Adicionar à agenda", traje)
   e a lista com filtros recolhidos num botão "Filtrar" e cards de confraternização compactos.
 
-## Etapa 3 — Editor "Personalizar convite" (feita, falta publicar)
+## Etapa 3 — Editor "Personalizar convite" (feita)
 
 Botão na gestão da lista abre um editor com prévia de celular ao lado: Tema → Capa (upload
 com `compressImage` e `uploadGiftImage`) → Detalhes (horário, local, traje) → Opções
 (contagem regressiva, mostrar nomes).
 
-## Etapa 4 — Link personalizado e prévia no WhatsApp (feita, falta publicar)
+## Etapa 4 — Link personalizado e prévia no WhatsApp (feita)
 
 - Editar o endereço do convite (`/g/ana-e-pedro`), com validação e aviso se já existir.
 - Função Vercel `api/invite.ts` + rewrite de `/g/:slug` para injetar `og:title`,
   `og:description` e `og:image` (capa), para o WhatsApp mostrar a capa ao colar o link.
 
-## Etapa 5 — Itens pequenos (feita, falta publicar)
+## Etapa 5 — Itens pequenos (feita)
 
 - **F4:** quantidade em presentes comuns (ex.: "6 pratos").
 - **F6:** token de cancelamento por reserva, nova RPC `cancel_public_reservation`, botão

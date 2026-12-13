@@ -59,7 +59,7 @@ trocar o endereço do convite ✅ (repetido é recusado), remover a capa apaga o
 | 41 | Não ver o nome de outros convidados (quando oculto) | ✅ filtrado no servidor (F8) * |
 
 \* Rodada 3: testado em 12/12/2026 no Chrome com um banco local que roda as migrations do
-projeto. Falta repetir em produção depois de aplicar a migration e publicar.
+projeto. Em produção (13/12/2026) foram repetidos os fluxos 29, 31, 37 e 41.
 
 ## Regras do servidor testadas direto na RPC `reserve_public_gift`
 

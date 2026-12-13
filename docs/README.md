@@ -25,15 +25,14 @@ Rodadas 1 e 2 concluídas, testadas e publicadas em https://mimomeu.vercel.app (
 aplicadas no banco. Os dados atuais são de teste; o banco será resetado antes de abrir o app
 para mais pessoas.
 
-## Situação em 12/12/2026
+## Situação em 13/12/2026
 
-Rodada 3 ("convite + lista"): código das etapas 1 a 5 pronto e testado localmente, **ainda não
-publicado**. Para publicar, nesta ordem:
+Rodada 3 ("convite + lista") publicada, com a migration aplicada. Conferido em produção: convite
+do convidado, reservar e desfazer, prévia do link para o WhatsApp. Falta testar logado em
+produção: "Personalizar convite" e o envio da foto de capa.
 
-1. rodar `supabase/migrations/202612120001_invite_round3.sql` no SQL Editor (a versão publicada
-   hoje continua funcionando depois dela; a versão nova **não** funciona sem ela);
-2. push na `main`;
-3. fazer a verificação do fim de [rodada-3-convite.md](rodada-3-convite.md).
+Próximo: preparar a abertura para mais pessoas ([production-checklist.md](production-checklist.md))
+e a rodada 4, importar itens por link ([rodada-3-convite.md](rodada-3-convite.md)).
 
 O Supabase pausou por inatividade entre outubro e dezembro e foi retomado em 12/12/2026.
 
