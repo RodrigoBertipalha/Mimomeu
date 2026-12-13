@@ -51,3 +51,9 @@ servidor e o túnel estiverem rodando. O `vite.config.js` já libera `.trycloudf
 
 Push no GitHub dispara o deploy. Variáveis configuradas no painel da Vercel com os mesmos
 nomes `VITE_*`. `vercel.json` reescreve todas as rotas para o SPA.
+
+`api/keep-alive.ts` evita a pausa do Supabase: o plano gratuito pausa após 7 dias com pouca
+atividade no banco, e a documentação deles pede algumas consultas por dia. O `vercel.json` chama a
+função 3 vezes por dia (6h, 12h e 18h de Brasília; no plano Hobby, em qualquer minuto da hora).
+Falhas aparecem como 502 nos logs de cron da Vercel. Reduz o risco, mas só o plano Pro garante que
+o projeto não pausa; o Supabase avisa por e-mail cerca de uma semana antes.
