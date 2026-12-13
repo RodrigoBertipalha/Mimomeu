@@ -23,8 +23,6 @@ const DEFAULT_POTLUCK_OPTIONS: WishlistOptions = {
   priceRanges: [],
 }
 
-export const DEFAULT_WISHLIST_OPTIONS = DEFAULT_GIFT_OPTIONS
-
 function getDefaultWishlistOptions(kind?: WishlistKind | string | null) {
   return normalizeWishlistKind(kind) === 'potluck'
     ? DEFAULT_POTLUCK_OPTIONS

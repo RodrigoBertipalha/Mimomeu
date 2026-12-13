@@ -123,10 +123,6 @@
     @apply inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-card-soft)] px-5 text-sm font-bold text-[var(--color-secondary-deep)] transition hover:border-[var(--color-primary-deep)] hover:text-[var(--color-primary-deep)] focus:outline-none focus:ring-4 focus:ring-[rgba(141,163,130,0.18)];
   }
 
-  .ui-button-inverted {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-text)] px-5 text-sm font-bold text-[var(--color-card)] shadow-[var(--shadow-control)] transition hover:bg-[var(--color-secondary-deep)] focus:outline-none focus:ring-4 focus:ring-[rgba(36,39,33,0.16)];
-  }
-
   .ui-kicker {
     @apply text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-primary-deep)];
   }
@@ -137,10 +133,6 @@
 
   .ui-badge {
     @apply inline-flex min-h-7 items-center rounded-full px-3 py-1 text-xs font-bold;
-  }
-
-  .ui-stat {
-    @apply rounded-md border border-[var(--color-line)] bg-[var(--color-card-soft)] p-3;
   }
 
   .ui-link {
@@ -223,17 +215,4 @@
       linear-gradient(180deg, #e6eddf 0%, #fffdf8 45%, #8da382 100%);
   }
 
-  .ui-swatch-strip {
-    background:
-      linear-gradient(
-        90deg,
-        #182412 0 12%,
-        #304128 12% 24%,
-        #4f624a 24% 36%,
-        #8da382 36% 50%,
-        #c4d6b8 50% 64%,
-        #e6eddf 64% 78%,
-        #f6f4ef 78% 100%
-      );
-  }
 }
