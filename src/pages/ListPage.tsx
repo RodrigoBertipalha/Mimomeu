@@ -4,12 +4,7 @@ import ListForm from '../components/lists/ListForm'
 import Icon from '../components/ui/Icon'
 import Modal from '../components/ui/Modal'
 import { useWishlist } from '../hooks/useWishlist'
-import {
-  getGiftAvailableCount,
-  getGiftQuantity,
-  getGiftReservedCount,
-  isGiftFullyReserved,
-} from '../utils/gifts'
+import { getListProgress } from '../utils/gifts'
 import { formatEventDate } from '../utils/date'
 import { getListTypeConfig, normalizeWishlistKind } from '../utils/listTypes'
 
@@ -76,30 +71,7 @@ function ListPage() {
             {wishlists.map((list) => {
               const listKind = normalizeWishlistKind(list.listKind)
               const config = getListTypeConfig(listKind)
-              const totalCount =
-                listKind === 'potluck'
-                  ? list.gifts.reduce(
-                      (sum, gift) => sum + getGiftQuantity(gift),
-                      0
-                    )
-                  : list.gifts.length
-              const reservedCount =
-                listKind === 'potluck'
-                  ? list.gifts.reduce(
-                      (sum, gift) => sum + getGiftReservedCount(gift),
-                      0
-                    )
-                  : list.gifts.filter((gift) => isGiftFullyReserved(gift)).length
-              const availableCount =
-                listKind === 'potluck'
-                  ? list.gifts.reduce(
-                      (sum, gift) => sum + getGiftAvailableCount(gift),
-                      0
-                    )
-                  : list.gifts.length - reservedCount
-              const progress = totalCount
-                ? Math.round((reservedCount / totalCount) * 100)
-                : 0
+              const progress = getListProgress(list.gifts)
 
               return (
                 <Link
@@ -117,14 +89,18 @@ function ListPage() {
 
                   <div className="mt-5 grid grid-cols-3 gap-3 border-y border-[var(--color-line)] py-4 text-sm">
                     <div>
-                      <p className="font-extrabold">{totalCount}</p>
+                      <p className="font-extrabold">{progress.total}</p>
                       <p className="text-xs text-[var(--color-muted)]">
-                        {listKind === 'potluck' ? 'Vagas' : config.itemPlural}
+                        {listKind === 'potluck'
+                          ? 'Vagas'
+                          : progress.total === list.gifts.length
+                            ? config.itemPlural
+                            : 'Unidades'}
                       </p>
                     </div>
                     <div>
                       <p className="font-extrabold text-[var(--color-primary-deep)]">
-                        {availableCount}
+                        {progress.available}
                       </p>
                       <p className="text-xs text-[var(--color-muted)]">
                         {listKind === 'potluck' ? 'Faltam' : 'Livres'}
@@ -132,7 +108,7 @@ function ListPage() {
                     </div>
                     <div>
                       <p className="font-extrabold text-[var(--color-tertiary-deep)]">
-                        {reservedCount}
+                        {progress.reserved}
                       </p>
                       <p className="text-xs text-[var(--color-muted)]">
                         {listKind === 'potluck' ? 'Comb.' : 'Reserv.'}
@@ -143,12 +119,12 @@ function ListPage() {
                   <div className="mt-4">
                     <div className="flex justify-between text-xs font-bold text-[var(--color-muted)]">
                       <span>Progresso</span>
-                      <span>{progress}%</span>
+                      <span>{progress.percent}%</span>
                     </div>
                     <div className="ui-progress-track mt-2 h-2">
                       <div
                         className="ui-progress-value"
-                        style={{ width: `${progress}%` }}
+                        style={{ width: `${progress.percent}%` }}
                       />
                     </div>
                   </div>

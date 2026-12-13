@@ -176,6 +176,32 @@ export function isGiftFullyReserved(gift: Partial<Gift>) {
   return getGiftReservedCount(gift) >= getGiftQuantity(gift)
 }
 
+/**
+ * Resumo da lista por unidade: um presente com 3 unidades conta 3. Presente
+ * financeiro conta 1 e só entra como reservado quando a meta é atingida.
+ */
+export function getListProgress(gifts: Partial<Gift>[]) {
+  let total = 0
+  let reserved = 0
+
+  for (const gift of gifts) {
+    if (isGiftFinancial(gift)) {
+      total += 1
+      reserved += isGiftFullyReserved(gift) ? 1 : 0
+    } else {
+      total += getGiftQuantity(gift)
+      reserved += getGiftReservedCount(gift)
+    }
+  }
+
+  return {
+    total,
+    reserved,
+    available: total - reserved,
+    percent: total ? Math.round((reserved / total) * 100) : 0,
+  }
+}
+
 export function getGiftReservedNames(gift: Partial<Gift>) {
   return getGiftReservations(gift)
     .map((reservation) => reservation.guestName)

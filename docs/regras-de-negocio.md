@@ -13,14 +13,14 @@ Configurados em `src/utils/listTypes.ts` (textos e o que aparece no formulário)
 | Imagem, link, prioridade, desconto | sim | não |
 | Quantidade por item | 1 a 99 (financeiro: sempre 1) | 1 a 99 ("total de reservas") |
 | Presente financeiro | sim | não |
-| Progresso | presentes completos / total de presentes | vagas preenchidas / total de vagas |
+| Progresso | unidades reservadas / total de unidades | vagas preenchidas / total de vagas |
 
 O tipo só pode ser trocado em "Editar lista" enquanto a lista estiver vazia.
 
 ## Tipos de presente (`gift_kind`), só em listas de presentes
 
 - **Comum (`physical`):** cada pessoa reserva uma unidade; o item fica "Reservado" quando todas
-  forem reservadas. Na gestão, o progresso conta só os presentes completos.
+  forem reservadas. Na gestão, reservados, disponíveis e progresso contam por unidade.
 - **Financeiro (`financial`):** tem meta (`target_amount`, obrigatória > 0).
   - `full` (valor cheio): uma pessoa fecha o valor restante inteiro.
   - `shared` (em grupo): cada pessoa informa um valor até o que falta; completa quando a soma

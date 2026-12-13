@@ -23,12 +23,9 @@ import type {
 } from '../types/wishlist'
 import {
   formatMoney,
-  getGiftAvailableCount,
-  getGiftQuantity,
   getGiftReservations,
   isGiftFinancial,
-  getGiftReservedCount,
-  isGiftFullyReserved,
+  getListProgress,
 } from '../utils/gifts'
 import { formatEventDate } from '../utils/date'
 import { getListTypeConfig, normalizeWishlistKind } from '../utils/listTypes'
@@ -197,21 +194,7 @@ function ListDetailPage() {
   const config = getListTypeConfig(listKind)
   const showCategories = usesWishlistCategories(list.options)
   const showPriceRanges = usesWishlistPriceRanges(list.options)
-  const totalCount =
-    listKind === 'potluck'
-      ? list.gifts.reduce((sum, gift) => sum + getGiftQuantity(gift), 0)
-      : list.gifts.length
-  const reservedCount =
-    listKind === 'potluck'
-      ? list.gifts.reduce((sum, gift) => sum + getGiftReservedCount(gift), 0)
-      : list.gifts.filter((gift) => isGiftFullyReserved(gift)).length
-  const availableCount =
-    listKind === 'potluck'
-      ? list.gifts.reduce((sum, gift) => sum + getGiftAvailableCount(gift), 0)
-      : list.gifts.length - reservedCount
-  const progress = totalCount
-    ? Math.round((reservedCount / totalCount) * 100)
-    : 0
+  const progress = getListProgress(list.gifts)
 
   return (
     <section className="grid gap-10">
@@ -293,7 +276,7 @@ function ListDetailPage() {
             {config.reservedStatLabel}
           </p>
           <p className="mt-7 text-4xl font-extrabold text-[var(--color-tertiary-deep)]">
-            {reservedCount}
+            {progress.reserved}
           </p>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
             {config.reservedStatDescription}
@@ -305,7 +288,7 @@ function ListDetailPage() {
             {config.availableStatLabel}
           </p>
           <p className="mt-7 text-4xl font-extrabold text-[var(--color-primary-deep)]">
-            {availableCount}
+            {progress.available}
           </p>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
             {config.availableStatDescription}
@@ -318,16 +301,16 @@ function ListDetailPage() {
           </p>
           <div className="mt-8 flex items-end justify-between gap-3">
             <p className="text-sm font-extrabold text-[var(--color-text)]">
-              {reservedCount} de {totalCount} {config.progressUnit}
+              {progress.reserved} de {progress.total} {config.progressUnit}
             </p>
             <p className="text-sm font-extrabold text-[var(--color-primary-deep)]">
-              {progress}%
+              {progress.percent}%
             </p>
           </div>
           <div className="ui-progress-track mt-3">
             <div
               className="ui-progress-value"
-              style={{ width: `${progress}%` }}
+              style={{ width: `${progress.percent}%` }}
             />
           </div>
         </article>

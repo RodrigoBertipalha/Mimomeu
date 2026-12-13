@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { useWishlist } from '../hooks/useWishlist'
-import { getGiftReservedCount, isGiftFullyReserved } from '../utils/gifts'
+import { getListProgress } from '../utils/gifts'
 import { getListTypeConfig, normalizeWishlistKind } from '../utils/listTypes'
 
 function HomePage() {
@@ -80,13 +80,7 @@ function HomePage() {
             {wishlists.slice(0, 3).map((list) => {
               const listKind = normalizeWishlistKind(list.listKind)
               const config = getListTypeConfig(listKind)
-              const reservedCount =
-                listKind === 'potluck'
-                  ? list.gifts.reduce(
-                      (sum, gift) => sum + getGiftReservedCount(gift),
-                      0
-                    )
-                  : list.gifts.filter((gift) => isGiftFullyReserved(gift)).length
+              const progress = getListProgress(list.gifts)
 
               return (
                 <Link
@@ -99,7 +93,11 @@ function HomePage() {
                     {list.title}
                   </h3>
                   <p className="mt-2 text-sm text-[var(--color-muted)]">
-                    {list.gifts.length} {config.itemPlural} · {reservedCount}{' '}
+                    {list.gifts.length}{' '}
+                    {list.gifts.length === 1
+                      ? config.itemSingular
+                      : config.itemPlural}{' '}
+                    · {progress.reserved} de {progress.total}{' '}
                     {config.progressUnit}
                   </p>
                 </Link>
