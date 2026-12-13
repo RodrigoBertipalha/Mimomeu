@@ -5,15 +5,17 @@
 - **Front:** React 19 + TypeScript + Vite 8 + Tailwind 3 + React Router 7.
 - **Backend:** Supabase (Auth e-mail/senha + Google, Postgres com RLS, funções RPC).
   Não há servidor próprio.
-- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`). A única
-  função de servidor é `api/invite.ts`, que monta a prévia do link para WhatsApp e afins.
+- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`). As
+  funções de servidor são `api/invite.ts`, que monta a prévia do link para WhatsApp e afins, e
+  `api/keep-alive.ts`, chamada por cron para o Supabase não pausar.
   Domínio atual: `mimomeu.vercel.app`.
 
 ## Pastas
 
 ```
 src/
-  App.tsx                 rotas
+  App.tsx                 rotas; cada página é carregada sob demanda (`lazy`)
+  main.tsx                entrada; recarrega a aba se um deploy trocou os arquivos das páginas
   lib/supabase.ts         cria o cliente (vite.config.js injeta URL e chave, aceitando vários nomes)
   auth/                   AuthProvider (sessão, login, cadastro, Google, editar conta)
   hooks/useWishlist.ts    "cérebro" do app: decide remoto x local e expõe as ações
@@ -37,6 +39,7 @@ src/
 supabase/
   migrations/             schema completo (aplicar em ordem no SQL Editor)
 api/invite.ts             prévia do link (og:title, og:image); só robôs passam por aqui
+api/keep-alive.ts         consulta leve ao banco, 3 vezes por dia (cron do vercel.json)
 public/invites/<tema>/    capa.webp, ornamento.webp e capa-link.jpg
 design/                   protótipos HTML/PNG (Stitch) usados como referência visual
 ```
