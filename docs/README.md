@@ -28,8 +28,9 @@ para mais pessoas.
 ## Situação em 13/12/2026
 
 Rodada 3 ("convite + lista") publicada, com a migration aplicada. Conferido em produção: convite
-do convidado, reservar e desfazer, prévia do link para o WhatsApp. Falta testar logado em
-produção: "Personalizar convite" e o envio da foto de capa.
+do convidado, reservar e desfazer, prévia do link para o WhatsApp. Testado logado, no
+localhost com o banco real: criar lista, presente com foto, "Personalizar convite", foto de capa
+e troca do endereço.
 
 Próximo: preparar a abertura para mais pessoas ([production-checklist.md](production-checklist.md))
 e a rodada 4, importar itens por link ([rodada-3-convite.md](rodada-3-convite.md)).

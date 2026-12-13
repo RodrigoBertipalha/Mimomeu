@@ -28,7 +28,7 @@ produção com autenticação, banco remoto e compartilhamento público.
 - [x] Desativar confirmação de e-mail no Supabase Auth para o MVP.
 - [x] Configurar URLs de redirect do Supabase para localhost e domínio final.
 - [x] Configurar provider Google no Supabase Auth e credenciais no Google Cloud.
-- [ ] Testar "Esqueci minha senha" com um e-mail real (o link volta para `/login`).
+- [x] Testar "Esqueci minha senha" com um e-mail real (dez/2026).
 - [ ] Antes de abrir para mais pessoas: resetar o banco (dados atuais são de teste).
 
 ## Decisão Sobre Edge Function
@@ -82,7 +82,9 @@ produção com autenticação, banco remoto e compartilhamento público.
 - [x] Estados da reserva: processando, confirmado e erro visível (24/10/2026).
 - [x] Criar política de privacidade (12/12/2026; revisar o texto antes de divulgar).
 - [x] Criar termos simples de uso (12/12/2026; revisar o texto antes de divulgar).
-- [ ] Evitar que o Supabase pause por inatividade (plano Pro ou acesso periódico).
+- [x] Acesso periódico para o Supabase não pausar: `api/keep-alive.ts` (13/12/2026).
+- [ ] Conferir nos logs de cron da Vercel, após o deploy, se o `keep-alive` responde 200.
+- [x] Dividir o JavaScript por página (13/12/2026).
 - [ ] Adicionar observabilidade básica.
 - [ ] Criar uma forma simples de consultar mensagens de suporte recebidas.
 - [ ] Adicionar atalhos para presentes recentes e reservas recentes.

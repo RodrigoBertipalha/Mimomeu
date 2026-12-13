@@ -1,7 +1,7 @@
 # Rodada 3 — "Convite + lista"
 
 Planejada em 25/10/2026. Estado: **etapas 0 a 5 publicadas em 13/12/2026.**
-Falta testar em produção, logado, o editor e o envio da foto de capa.
+O editor e a foto de capa foram testados logado, no localhost com o banco real.
 
 O que mudou em relação ao plano:
 
