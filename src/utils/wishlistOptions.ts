@@ -78,6 +78,27 @@ export function normalizeWishlistOptions(
   }
 }
 
+/**
+ * Acha a faixa de um preço pelos números do texto: "Até R$ 100", "R$ 100 - 300",
+ * "Acima de R$ 700". Como o dono pode criar as próprias faixas, textos sem número são ignorados.
+ */
+export function findPriceRange(price: number, priceRanges: string[]) {
+  if (price <= 0) return ''
+
+  return (
+    priceRanges.find((range) => {
+      const [first, second] = (range.match(/\d[\d.]*(,\d+)?/g) ?? []).map((value) =>
+        Number.parseFloat(value.replace(/\./g, '').replace(',', '.'))
+      )
+      if (first === undefined) return false
+      if (second !== undefined) return price >= first && price <= second
+      if (/até|abaixo|menos/i.test(range)) return price <= first
+      if (/acima|mais|partir|\+/i.test(range)) return price >= first
+      return false
+    }) ?? ''
+  )
+}
+
 export function includeCurrentOption(options: string[], currentValue: string) {
   const current = currentValue.trim()
   if (!current) return options

@@ -5,7 +5,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) 
 }
 
 export async function compressImage(
-  file: File,
+  file: Blob,
   format: 'webp' | 'jpeg' = 'webp'
 ): Promise<Blob> {
   const bitmap = await createImageBitmap(file)

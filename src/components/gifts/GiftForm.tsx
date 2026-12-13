@@ -1,10 +1,13 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent,
   type FormEvent,
 } from 'react'
+import { fetchLinkPreview, loadPreviewImage } from '../../services/linkPreview'
 import { compressImage } from '../../utils/image'
 import type {
   Gift,
@@ -28,6 +31,7 @@ import {
   normalizeWishlistKind,
 } from '../../utils/listTypes'
 import {
+  findPriceRange,
   includeCurrentOption,
   normalizeWishlistOptions,
   usesWishlistCategories,
@@ -237,7 +241,7 @@ function GiftPreviewList({
       </div>
 
       {gifts.length ? (
-        <div className="mt-4 grid max-h-[430px] gap-3 overflow-y-auto pr-1">
+        <div className="mt-4 grid max-h-[430px] grid-cols-1 gap-3 overflow-y-auto pr-1">
           {gifts.slice(0, 7).map((gift) => (
             <article
               key={gift.isDraft ? 'draft-preview' : gift.id}
@@ -356,6 +360,17 @@ function GiftForm({
   const [isSaving, setIsSaving] = useState(false)
   const [pendingImage, setPendingImage] = useState<Blob | null>(null)
   const [isProcessingImage, setIsProcessingImage] = useState(false)
+  const [isReadingLink, setIsReadingLink] = useState(false)
+  const [linkMessage, setLinkMessage] = useState('')
+  const linkRequest = useRef<AbortController | null>(null)
+  // O que veio do último link pode ser trocado pelo próximo; o que a pessoa digitou, não.
+  const linkValues = useRef<{
+    name?: string
+    priceRange?: string
+    targetAmount?: string
+    image?: Blob
+  }>({})
+  useEffect(() => () => linkRequest.current?.abort(), [])
   const pendingImageUrl = useMemo(
     () => (pendingImage ? URL.createObjectURL(pendingImage) : ''),
     [pendingImage]
@@ -400,15 +415,126 @@ function GiftForm({
     setFormData((prev) => ({ ...prev, [field]: value }))
     setFormError('')
     setDraftMessage('')
-    if (field === 'link') setLinkError('')
+    if (field === 'link') {
+      stopReadingLink()
+      setLinkError('')
+      setLinkMessage('')
+    }
+  }
+
+  function stopReadingLink() {
+    linkRequest.current?.abort()
+    linkRequest.current = null
+    setIsReadingLink(false)
+  }
+
+  async function handleReadLink(value: string) {
+    const link = value.trim()
+    if (!link || !isValidUrl(link)) {
+      setLinkError('Cole o link completo, começando com http:// ou https://.')
+      return
+    }
+
+    linkRequest.current?.abort()
+    const request = new AbortController()
+    linkRequest.current = request
+    setIsReadingLink(true)
+    setLinkError('')
+    setLinkMessage('')
+
+    try {
+      const preview = await fetchLinkPreview(link, request.signal)
+      const photo = config.showImage
+        ? await loadPreviewImage(preview, request.signal)
+        : null
+      const image = photo ? await compressImage(photo).catch(() => null) : null
+      if (request.signal.aborted) return
+
+      const previous = linkValues.current
+      const next = {
+        name: preview.name,
+        priceRange: findPriceRange(preview.price, wishlistOptions.priceRanges),
+        targetAmount: preview.price ? String(preview.price) : '',
+      }
+      setFormData((current) => ({
+        ...current,
+        name:
+          !current.name.trim() || current.name === previous.name
+            ? next.name
+            : current.name,
+        priceRange:
+          !current.priceRange || current.priceRange === previous.priceRange
+            ? next.priceRange
+            : current.priceRange,
+        targetAmount:
+          !current.targetAmount || current.targetAmount === previous.targetAmount
+            ? next.targetAmount
+            : current.targetAmount,
+      }))
+      const canReplaceImage = !formData.imageUrl
+      setPendingImage((current) =>
+        canReplaceImage && (!current || current === previous.image)
+          ? image
+          : current
+      )
+      linkValues.current = { ...next, image: image ?? undefined }
+
+      setLinkMessage(
+        !preview.name
+          ? 'Essa loja não deixa ler os dados. Preencha o nome e cole ou envie uma foto.'
+          : preview.isNameFromLink
+            ? 'Essa loja não deixa ler os dados. Usamos o nome que está no link, que pode vir incompleto: confira e cole ou envie uma foto.'
+            : image || !config.showImage
+              ? 'Pronto! Confira os dados antes de salvar.'
+              : 'Preenchemos o nome, mas a foto não veio. Copie a imagem e cole aqui (Ctrl+V), ou envie do aparelho.'
+      )
+    } catch {
+      if (request.signal.aborted) return
+      setLinkMessage('Não deu para ler o link agora. Você pode preencher à mão.')
+    } finally {
+      if (linkRequest.current === request) stopReadingLink()
+    }
+  }
+
+  function fillFromText(text: string) {
+    // Apps de loja costumam copiar um texto junto: "Olha o que encontrei! https://...".
+    const link = /https?:\/\/\S+/i.exec(text)?.[0]
+    if (!link) return false
+    handleChange('link', link)
+    void handleReadLink(link)
+    return true
+  }
+
+  function handleLinkPaste(event: ClipboardEvent<HTMLInputElement>) {
+    if (fillFromText(event.clipboardData.getData('text'))) event.preventDefault()
+  }
+
+  function handleLinkChange(value: string) {
+    // Teclados de celular inserem o texto copiado de uma vez, sem avisar que foi colado.
+    const wasInserted = value.length - formData.link.length > 10
+    if (!wasInserted || !fillFromText(value)) handleChange('link', value)
+  }
+
+  function handleFormPaste(event: ClipboardEvent<HTMLFormElement>) {
+    if (!config.showImage || isSaving || isProcessingImage) return
+    // Planilhas e editores copiam texto junto com uma imagem dele; aí vale o texto.
+    if (event.clipboardData.getData('text/plain')) return
+    const image = [...event.clipboardData.files].find((file) =>
+      file.type.startsWith('image/')
+    )
+    if (!image) return
+    event.preventDefault()
+    void processImage(image)
   }
 
   async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     const file = input.files?.[0]
     input.value = ''
-    if (!file) return
+    if (file) await processImage(file)
+  }
 
+  async function processImage(file: File) {
     if (file.size > 20 * 1024 * 1024) {
       setFormError('Escolha uma imagem de até 20MB.')
       return
@@ -492,6 +618,7 @@ function GiftForm({
       return
     }
 
+    stopReadingLink()
     setIsSaving(true)
     let imageUrl = config.showImage ? formData.imageUrl : ''
     let uploadedImageUrl = ''
@@ -543,6 +670,8 @@ function GiftForm({
     if (!initialValue) {
       setFormData(createState())
       setPendingImage(null)
+      setLinkMessage('')
+      linkValues.current = {}
       setSuccessMessage(`${config.itemSingular[0].toUpperCase()}${config.itemSingular.slice(1)} adicionado à lista.`)
       setDraftMessage('')
       setTimeout(() => setSuccessMessage(''), 2500)
@@ -553,6 +682,7 @@ function GiftForm({
     <form
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"
       onSubmit={handleSubmit}
+      onPaste={handleFormPaste}
     >
       <div className="grid gap-5">
         {title || description ? (
@@ -566,6 +696,49 @@ function GiftForm({
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--color-muted)]">
                 {description}
               </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {config.showProductLink ? (
+          <div className="grid gap-2">
+            <label className="ui-label">
+              <span className="flex items-center justify-between gap-3">
+                Link do produto
+                <span className="text-[10px] font-semibold text-[var(--color-subtle)]">
+                  Opcional
+                </span>
+              </span>
+              <input
+                inputMode="url"
+                className="ui-field"
+                placeholder="Cole o link da loja e a gente preenche"
+                value={formData.link}
+                onChange={(event) => handleLinkChange(event.target.value)}
+                onPaste={handleLinkPaste}
+                aria-invalid={Boolean(linkError)}
+              />
+            </label>
+            {linkError ? (
+              <p className="text-xs font-semibold text-[var(--color-danger)]">
+                {linkError}
+              </p>
+            ) : null}
+            <p
+              role="status"
+              className="text-xs font-semibold text-[var(--color-muted)] empty:hidden"
+            >
+              {isReadingLink ? 'Buscando os dados do produto...' : linkMessage}
+            </p>
+            {formData.link.trim() && !isReadingLink && !linkMessage ? (
+              <button
+                type="button"
+                className="ui-button-secondary w-fit"
+                onClick={() => void handleReadLink(formData.link)}
+                disabled={isSaving}
+              >
+                Preencher com o link
+              </button>
             ) : null}
           </div>
         ) : null}
@@ -833,29 +1006,6 @@ function GiftForm({
             </label>
             ) : null}
           </div>
-        ) : null}
-
-        {config.showProductLink ? (
-          <label className="ui-label">
-            <span className="flex items-center justify-between gap-3">
-              Link do produto
-              <span className="text-[10px] font-semibold text-[var(--color-subtle)]">
-                Opcional
-              </span>
-            </span>
-            <input
-              className="ui-field"
-              placeholder="https://..."
-              value={formData.link}
-              onChange={(event) => handleChange('link', event.target.value)}
-              aria-invalid={Boolean(linkError)}
-            />
-            {linkError ? (
-              <span className="text-xs font-semibold text-[var(--color-danger)]">
-                {linkError}
-              </span>
-            ) : null}
-          </label>
         ) : null}
 
         {formError ? (
