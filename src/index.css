@@ -163,6 +163,44 @@
     @apply h-full rounded-full bg-[var(--color-primary-deep)];
   }
 
+  /* Convite (página do convidado). As variáveis --invite-* vêm de src/themes/inviteThemes.ts.
+     O convite mede a própria largura (cqw), não a da tela, para caber na prévia do editor. */
+  .invite {
+    container-type: inline-size;
+  }
+
+  .invite-title {
+    font-family: var(--invite-title-font);
+    font-weight: var(--invite-title-weight);
+    color: var(--invite-heading);
+  }
+
+  .invite-card {
+    background: var(--color-card);
+    border: var(--invite-border);
+    border-radius: var(--invite-radius);
+  }
+
+  .invite-card-full {
+    background: var(--color-bg-soft);
+    border-style: dashed;
+  }
+
+  .invite-button,
+  .invite-button-outline {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 px-4 text-sm font-bold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(120,120,120,0.35)] disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--invite-button-radius);
+  }
+
+  .invite-button {
+    @apply bg-[var(--color-primary-deep)] text-[var(--color-primary-contrast)] hover:bg-[var(--color-primary-hover)];
+  }
+
+  .invite-button-outline {
+    @apply bg-[var(--color-card)] text-[var(--color-text)] hover:bg-[var(--color-bg-soft)];
+    border: var(--invite-border);
+  }
+
   .ui-photo {
     @apply overflow-hidden rounded-lg border border-[var(--color-photo-border)] bg-[var(--color-card-soft)] shadow-[var(--shadow-control)];
   }

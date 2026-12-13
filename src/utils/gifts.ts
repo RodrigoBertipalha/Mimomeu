@@ -76,7 +76,6 @@ export function normalizeGiftReservations(value: unknown): GiftReservation[] {
           ? entry.createdAt
           : '',
     }))
-    .filter((entry) => entry.guestName)
 }
 
 export function getGiftKind(gift: Partial<Gift>) {

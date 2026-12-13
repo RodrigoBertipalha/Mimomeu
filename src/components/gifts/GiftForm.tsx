@@ -377,6 +377,7 @@ function GiftForm({
   const currentFundingMode = normalizeGiftFundingMode(formData.fundingMode)
   const showPriceRange = priceRangesEnabled && !isFinancialGift
   const showDiscount = config.showDiscount && !isFinancialGift
+  const showQuantity = config.showQuantity && !isFinancialGift
   const categoryOptions = includeCurrentOption(
     wishlistOptions.categories,
     formData.category
@@ -450,7 +451,7 @@ function GiftForm({
     }
 
     const now = new Date().toISOString()
-    const nextQuantity = config.showQuantity
+    const nextQuantity = showQuantity
       ? normalizeGiftQuantity(formData.quantity)
       : 1
     const nextTargetAmount = isFinancialGift
@@ -458,7 +459,7 @@ function GiftForm({
       : 0
 
     if (
-      config.showQuantity &&
+      showQuantity &&
       initialValue &&
       nextQuantity < getGiftReservedCount(initialValue)
     ) {
@@ -759,7 +760,7 @@ function GiftForm({
           </div>
         ) : null}
 
-        {showCategories || config.showQuantity || showDiscount ? (
+        {showCategories || showQuantity || showDiscount ? (
           <div className="grid gap-4 sm:grid-cols-2">
             {showCategories ? (
               <label className="ui-label">
@@ -786,7 +787,7 @@ function GiftForm({
               </label>
             ) : null}
 
-            {config.showQuantity ? (
+            {showQuantity ? (
             <label className="ui-label">
               <span className="flex items-center justify-between gap-3">
                 {config.quantityLabel}

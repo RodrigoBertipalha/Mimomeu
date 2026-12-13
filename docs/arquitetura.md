@@ -5,7 +5,8 @@
 - **Front:** React 19 + TypeScript + Vite 8 + Tailwind 3 + React Router 7.
 - **Backend:** Supabase (Auth e-mail/senha + Google, Postgres com RLS, funções RPC).
   Não há servidor próprio.
-- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`).
+- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`). A única
+  função de servidor é `api/invite.ts`, que monta a prévia do link para WhatsApp e afins.
   Domínio atual: `mimomeu.vercel.app`.
 
 ## Pastas
@@ -19,18 +20,24 @@ src/
   services/
     wishlistRepository.ts todas as chamadas ao Supabase de listas/presentes/reservas
     supportRepository.ts  envio de mensagem de suporte
+  themes/inviteThemes.ts  temas do convite (cores, fontes, imagens) e tema por tipo de evento
   utils/
+    appearance.ts         normaliza a aparência do convite
+    myReservations.ts     reservas feitas neste aparelho (para "Desfazer")
+    slug.ts               endereço personalizado do convite
     gifts.ts              regras de disponibilidade, contribuição e quantidade
     listTypes.ts          textos e flags por tipo de lista (gift x potluck)
     wishlistOptions.ts    categorias e faixas de preço padrão
     activity.ts           histórico (mensagens, normalização, limite de 60)
     date.ts               formata datas de evento (dd/mm/aaaa ou "12 de dezembro de 2026")
-    image.ts              comprime fotos no navegador (1200 px, WebP)
+    image.ts              comprime fotos no navegador (1200 px, WebP; JPEG na capa)
     share/share.ts        link público, mensagem de WhatsApp/e-mail
   pages/                  Home, Login, Minhas listas, Detalhe, Convidado, Suporte, Sobre
   components/             formulários, cards, modais, layout
 supabase/
   migrations/             schema completo (aplicar em ordem no SQL Editor)
+api/invite.ts             prévia do link (og:title, og:image); só robôs passam por aqui
+public/invites/<tema>/    capa.webp, ornamento.webp e capa-link.jpg
 design/                   protótipos HTML/PNG (Stitch) usados como referência visual
 ```
 
@@ -44,7 +51,9 @@ design/                   protótipos HTML/PNG (Stitch) usados como referência 
 | `/login` | AuthPage (`?mode=signup`, `?next=`) | não |
 | `/list` | ListPage, Minhas listas (`?new=1` abre o modal de criação) | sim |
 | `/list/:listId` | ListDetailPage, gestão da lista | sim |
-| `/g/:publicSlug` | GuestListPage, visão pública do convidado | não |
+| `/list/:listId/convite` | InviteEditorPage, "Personalizar convite" com prévia | sim |
+| `/g/:publicSlug` | GuestListPage, convite do convidado (sem menu nem rodapé do app) | não |
+| `/privacidade`, `/termos` | PrivacyPage, TermsPage | não |
 | `/list/:listId/guest` | GuestListPage (compatibilidade, aceita o id) | não |
 
 ## Fluxo de dados
@@ -69,6 +78,14 @@ Página -> useWishlist() -> wishlistRepository -> supabase-js -> Postgres (RLS)
 - Não há mais modo offline (localStorage): sem Supabase, o app mostra a tela de configuração.
 - Avisos usam `components/ui/Toast.tsx` (fixo no rodapé); exclusões usam
   `components/ui/ConfirmDialog.tsx`; todos os modais fecham com ESC (`hooks/useEscapeKey.ts`).
+
+## Convite
+
+`GuestListPage` → `InviteTheme` (aplica as variáveis CSS do tema) → `PublicPreview`
+(`InviteHero`, `InviteDetails`, `InviteItems`). O editor reaproveita os mesmos componentes na
+prévia. Os temas redefinem também as variáveis do app (`--color-*`), então os modais de reserva
+acompanham o tema. Dentro do convite, use `cqw` e grades `auto-fill` no lugar de `sm:`/`lg:`: ele
+precisa se adaptar à própria largura, não à da tela.
 
 ## Histórico (activity log)
 

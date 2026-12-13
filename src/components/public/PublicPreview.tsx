@@ -1,23 +1,34 @@
 import { useState } from 'react'
+import { getInviteTheme } from '../../themes/inviteThemes'
 import type { Gift, Wishlist } from '../../types/wishlist'
-import { formatEventDate } from '../../utils/date'
-import { isGiftFullyReserved } from '../../utils/gifts'
+import {
+  getGiftQuantity,
+  getGiftReservedCount,
+  isGiftFullyReserved,
+} from '../../utils/gifts'
 import {
   getListTypeConfig,
   normalizeWishlistKind,
 } from '../../utils/listTypes'
+import type { MyReservation } from '../../utils/myReservations'
 import {
   normalizeWishlistOptions,
   usesWishlistCategories,
   usesWishlistPriceRanges,
 } from '../../utils/wishlistOptions'
-import GiftList from '../gifts/GiftList'
 import Icon from '../ui/Icon'
+import InviteDetails from './InviteDetails'
+import InviteHero from './InviteHero'
+import InviteItems from './InviteItems'
 
 type PublicPreviewProps = {
   list: Wishlist
+  myReservations?: MyReservation[]
   onReserve?: (gift: Gift) => void
+  onCancelReservation?: (gift: Gift, reservation: MyReservation) => void
 }
+
+const NO_RESERVATIONS: MyReservation[] = []
 
 type StatusFilter = 'all' | 'available' | 'reserved'
 type SortMode = 'priority' | 'available' | 'price' | 'name'
@@ -51,9 +62,16 @@ function rankByOption(value: string, options: string[]) {
   return index >= 0 ? index : Number.MAX_SAFE_INTEGER
 }
 
-function PublicPreview({ list, onReserve }: PublicPreviewProps) {
+function PublicPreview({
+  list,
+  myReservations = NO_RESERVATIONS,
+  onReserve,
+  onCancelReservation,
+}: PublicPreviewProps) {
   const listKind = normalizeWishlistKind(list.listKind)
   const config = getListTypeConfig(listKind)
+  const theme = getInviteTheme(list)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [priceFilter, setPriceFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
@@ -123,15 +141,17 @@ function PublicPreview({ list, onReserve }: PublicPreviewProps) {
     (showCategories && categoryFilter !== 'all') ||
     (showPriceRanges && priceFilter !== 'all') ||
     statusFilter !== 'all'
-  const eventName = list.title || 'sua lista'
-  const ownerNames = list.ownerName || 'quem está organizando'
-  const publicDescription = config.publicDescription.replace(
-    '{ownerNames}',
-    ownerNames
+  const totalSpots = list.gifts.reduce(
+    (sum, gift) => sum + getGiftQuantity(gift),
+    0
   )
-  const eventDetails = [list.eventType, formatEventDate(list.eventDate, 'long')]
-    .filter(Boolean)
-    .join(' · ')
+  const reservedSpots = list.gifts.reduce(
+    (sum, gift) => sum + getGiftReservedCount(gift),
+    0
+  )
+  const openCount = list.gifts.filter(
+    (gift) => !isGiftFullyReserved(gift)
+  ).length
 
   function clearFilters() {
     setCategoryFilter('all')
@@ -140,148 +160,183 @@ function PublicPreview({ list, onReserve }: PublicPreviewProps) {
   }
 
   return (
-    <section className="grid gap-8">
-      <header className="grid items-start gap-8">
-        <div>
-          <span className="ui-badge bg-[var(--color-secondary-soft)] text-[var(--color-secondary-deep)]">
-            Convite especial
-          </span>
-          <h2 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">
-            Você foi convidado para:{' '}
-            <span className="italic text-[var(--color-primary-deep)]">
-              {eventName}
-            </span>
-          </h2>
-          {eventDetails ? (
-            <p className="mt-4 text-sm font-extrabold text-[var(--color-secondary-deep)]">
-              {eventDetails}
-            </p>
-          ) : null}
-          <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--color-muted)]">
-            {publicDescription}
-          </p>
-          {list.message.trim() ? (
-            <blockquote className="mt-5 max-w-3xl whitespace-pre-line break-words rounded-lg border-l-4 border-[var(--color-primary-deep)] bg-[var(--color-bg-soft)] px-5 py-4 text-base leading-7 text-[var(--color-text)]">
-              {list.message.trim()}
-              {list.ownerName ? (
-                <span className="mt-2 block text-sm font-bold text-[var(--color-muted)]">
-                  — {list.ownerName}
-                </span>
-              ) : null}
-            </blockquote>
-          ) : null}
-        </div>
-      </header>
+    <div className="invite mx-auto w-full max-w-[860px] pb-10">
+      <InviteHero list={list} theme={theme} />
+      <InviteDetails list={list} />
 
-      <div className="rounded-lg border border-[var(--color-line)] bg-[var(--color-panel-translucent)] p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.1fr_auto]">
-          {showCategories ? (
-            <label className="ui-label">
-              Categoria
-              <select
-                className="ui-field"
-                value={categoryFilter}
-                onChange={(event) => setCategoryFilter(event.target.value)}
-              >
-                <option value="all">Todas</option>
-                {categoryOptions.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+      {theme.ornamentUrl ? (
+        <img
+          src={theme.ornamentUrl}
+          alt=""
+          loading="lazy"
+          width={900}
+          height={300}
+          className="mx-auto -mb-4 mt-8 block h-auto w-[300px] max-w-[80%]"
+        />
+      ) : null}
 
-          {showPriceRanges ? (
-            <label className="ui-label">
-              Faixa
-              <select
-                className="ui-field"
-                value={priceFilter}
-                onChange={(event) => setPriceFilter(event.target.value)}
-              >
-                <option value="all">Todas</option>
-                {priceRangeOptions.map((priceRange) => (
-                  <option key={priceRange} value={priceRange}>
-                    {priceRange}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-
-          <label className="ui-label">
-            Status
-            <select
-              className="ui-field"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
-            >
-              <option value="all">Todos</option>
-              <option value="available">{config.availableLabel}</option>
-              <option value="reserved">{config.reservedLabel}</option>
-            </select>
-          </label>
-
-          <label className="ui-label">
-            Ordenar
-            <select
-              className="ui-field"
-              value={effectiveSortMode}
-              onChange={(event) => setSortMode(event.target.value as SortMode)}
-            >
-              {config.showPriority ? (
-                <option value="priority">Mais desejados</option>
-              ) : null}
-              <option value="available">
-                {listKind === 'potluck' ? 'Em aberto primeiro' : 'Disponíveis primeiro'}
-              </option>
-              {showPriceRanges ? (
-                <option value="price">Menor faixa de preço</option>
-              ) : null}
-              <option value="name">Nome A-Z</option>
-            </select>
-          </label>
-
-          <div className="flex items-end">
+      <section className="mt-9 grid gap-4 px-5">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="invite-title text-[26px] leading-tight">
+              {listKind === 'potluck' ? 'O que levar' : 'Lista de presentes'}
+            </h2>
+            {listKind === 'gift' && list.gifts.length ? (
+              <p className="mt-0.5 text-[13px] text-[var(--color-muted)]">
+                {list.gifts.length}{' '}
+                {list.gifts.length === 1
+                  ? config.itemSingular
+                  : config.itemPlural}{' '}
+                · {openCount} {openCount === 1 ? 'disponível' : 'disponíveis'}
+              </p>
+            ) : null}
+          </div>
+          {list.gifts.length > 1 ? (
             <button
               type="button"
-              className="ui-button-secondary h-11 w-full px-4"
-              onClick={clearFilters}
-              disabled={!hasActiveFilters}
+              className="invite-button-outline shrink-0"
+              aria-expanded={isFilterOpen}
+              onClick={() => setIsFilterOpen((open) => !open)}
             >
               <Icon name="filter" className="h-4 w-4" />
-              Limpar
+              {hasActiveFilters ? 'Filtros ativos' : 'Filtrar'}
             </button>
-          </div>
+          ) : null}
         </div>
 
-        <p className="mt-3 text-sm font-semibold text-[var(--color-muted)]">
-          {filteredGifts.length} de {list.gifts.length} {config.itemPlural} exibidos
-        </p>
-      </div>
+        {listKind === 'potluck' && totalSpots ? (
+          <div className="flex items-center gap-2.5">
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--invite-track)]">
+              <div
+                className="h-full rounded-full bg-[var(--invite-progress)]"
+                style={{ width: `${(reservedSpots / totalSpots) * 100}%` }}
+              />
+            </div>
+            <p className="text-[13px] font-extrabold">
+              {reservedSpots} de {totalSpots} vagas
+            </p>
+          </div>
+        ) : null}
 
-      <GiftList
-        gifts={filteredGifts}
-        listKind={listKind}
-        showCategories={showCategories}
-        showPriceRange={showPriceRanges}
-        onReserve={onReserve}
-        emptyTitle={
-          list.gifts.length
-            ? `Nenhum ${config.itemSingular} encontrado`
-            : `Nenhum ${config.itemSingular} cadastrado`
-        }
-        emptyDescription={
-          list.gifts.length
-            ? 'Ajuste os filtros para ver outras opções da lista.'
-            : `Quando a lista tiver ${config.itemPlural}, eles aparecem aqui.`
-        }
-      />
-    </section>
+        {isFilterOpen ? (
+          <div className="invite-card p-4">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">
+              {showCategories ? (
+                <label className="ui-label">
+                  Categoria
+                  <select
+                    className="ui-field"
+                    value={categoryFilter}
+                    onChange={(event) => setCategoryFilter(event.target.value)}
+                  >
+                    <option value="all">Todas</option>
+                    {categoryOptions.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+
+              {showPriceRanges ? (
+                <label className="ui-label">
+                  Faixa
+                  <select
+                    className="ui-field"
+                    value={priceFilter}
+                    onChange={(event) => setPriceFilter(event.target.value)}
+                  >
+                    <option value="all">Todas</option>
+                    {priceRangeOptions.map((priceRange) => (
+                      <option key={priceRange} value={priceRange}>
+                        {priceRange}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+
+              <label className="ui-label">
+                Status
+                <select
+                  className="ui-field"
+                  value={statusFilter}
+                  onChange={(event) =>
+                    setStatusFilter(event.target.value as StatusFilter)
+                  }
+                >
+                  <option value="all">Todos</option>
+                  <option value="available">{config.availableLabel}</option>
+                  <option value="reserved">{config.reservedLabel}</option>
+                </select>
+              </label>
+
+              <label className="ui-label">
+                Ordenar
+                <select
+                  className="ui-field"
+                  value={effectiveSortMode}
+                  onChange={(event) => setSortMode(event.target.value as SortMode)}
+                >
+                  {config.showPriority ? (
+                    <option value="priority">Mais desejados</option>
+                  ) : null}
+                  <option value="available">
+                    {listKind === 'potluck' ? 'Em aberto primeiro' : 'Disponíveis primeiro'}
+                  </option>
+                  {showPriceRanges ? (
+                    <option value="price">Menor faixa de preço</option>
+                  ) : null}
+                  <option value="name">Nome A-Z</option>
+                </select>
+              </label>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  className="invite-button-outline w-full"
+                  onClick={clearFilters}
+                  disabled={!hasActiveFilters}
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            </div>
+            <p
+              className="mt-3 text-sm font-semibold text-[var(--color-muted)]"
+              aria-live="polite"
+            >
+              {filteredGifts.length} de {list.gifts.length} {config.itemPlural}{' '}
+              exibidos
+            </p>
+          </div>
+        ) : null}
+
+        {filteredGifts.length ? (
+          <InviteItems
+            list={list}
+            gifts={filteredGifts}
+            myReservations={myReservations}
+            onReserve={onReserve}
+            onCancelReservation={onCancelReservation}
+          />
+        ) : (
+          <div className="invite-card p-8 text-center">
+            <p className="text-sm font-bold">
+              {list.gifts.length
+                ? `Nenhum ${config.itemSingular} encontrado`
+                : `Nenhum ${config.itemSingular} cadastrado`}
+            </p>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              {list.gifts.length
+                ? 'Ajuste os filtros para ver outras opções da lista.'
+                : `Quando a lista tiver ${config.itemPlural}, eles aparecem aqui.`}
+            </p>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 

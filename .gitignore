@@ -15,6 +15,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# Ilustrações originais em PNG (pesadas; o app usa as versões em public/invites)
+design/invites-originais
+design/invites-alternativas
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

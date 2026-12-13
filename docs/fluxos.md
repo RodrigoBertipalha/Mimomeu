@@ -37,6 +37,9 @@ Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
 | 27 | Editar nome, e-mail e senha da conta | AccountMenu → "Minha conta" | ✅ pelo código; não testado |
 | 28 | Fechar modais com ESC | Modal, ReserveGiftModal | ✅ (B13) |
 
+Rodada 3 (mesma ressalva do \* abaixo): personalizar o convite (tema, capa, detalhes, opções) ✅,
+trocar o endereço do convite ✅ (repetido é recusado), remover a capa apaga o arquivo ✅.
+
 ## Convidado (sem login)
 
 | # | Fluxo | Status |
@@ -49,8 +52,14 @@ Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
 | 34 | Contribuir com valor cheio | ✅ |
 | 35 | Combinar item de confraternização até o limite | ✅ |
 | 36 | Muitas reservas seguidas | ✅ a 6ª no mesmo minuto é recusada com aviso; modal continua aberto (S2) |
-| 37 | Cancelar a própria reserva | ❌ não existe (F6) |
+| 37 | Cancelar a própria reserva | ✅ "Desfazer" no item, no mesmo aparelho (F6) * |
 | 38 | Enviar mensagem de suporte | ✅ |
+| 39 | Ver local, traje, contagem regressiva; "Como chegar" e "Salvar na agenda" | ✅ * |
+| 40 | Reservar 1 unidade de um presente com quantidade | ✅ (F4) * |
+| 41 | Não ver o nome de outros convidados (quando oculto) | ✅ filtrado no servidor (F8) * |
+
+\* Rodada 3: testado em 12/12/2026 no Chrome com um banco local que roda as migrations do
+projeto. Falta repetir em produção depois de aplicar a migration e publicar.
 
 ## Regras do servidor testadas direto na RPC `reserve_public_gift`
 
@@ -75,6 +84,6 @@ Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
 
 ## Celular (390 px)
 
-Sem rolagem horizontal ✅. ⚠️ O primeiro presente só aparece depois de rolar cerca de 950 px
-no convidado e 1.380 px na gestão, e cada card de confraternização ocupa uma tela inteira (RF3,
-rodada 3).
+Sem rolagem horizontal ✅. No convite, o primeiro presente aparece a cerca de 1.100 px com todos os detalhes
+preenchidos, e a confraternização usa linhas compactas (RF3). ⚠️ Na gestão ele ainda aparece só
+depois de 1.380 px.

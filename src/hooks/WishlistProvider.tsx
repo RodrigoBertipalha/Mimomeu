@@ -13,6 +13,7 @@ import {
   updateRemoteGift,
   updateRemoteWishlist,
   updateRemoteWishlistActivity,
+  updateRemoteWishlistSlug,
 } from '../services/wishlistRepository'
 import type {
   Gift,
@@ -153,13 +154,23 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       { ...details, gifts: [] },
       createWishlistActivity(activityType, { listTitle: details.title })
     )
+    const previousCover = findWishlist(listId)?.appearance.coverUrl ?? ''
     const updated = await updateRemoteWishlist(listId, nextDetails)
+    if (previousCover && previousCover !== updated.appearance.coverUrl) {
+      void deleteGiftImages([previousCover])
+    }
     return replaceList(updated)
   }
 
+  async function updateWishlistSlug(listId: string, slug: string) {
+    return replaceList(await updateRemoteWishlistSlug(listId, slug))
+  }
+
   async function deleteWishlist(listId: string) {
-    const imageUrls =
-      findWishlist(listId)?.gifts.map((gift) => gift.imageUrl) ?? []
+    const list = findWishlist(listId)
+    const imageUrls = list
+      ? [list.appearance.coverUrl, ...list.gifts.map((gift) => gift.imageUrl)]
+      : []
     await deleteRemoteWishlist(listId)
     updateLists((current) => current.filter((list) => list.id !== listId))
     void deleteGiftImages(imageUrls)
@@ -217,6 +228,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         refreshList,
         createWishlist,
         updateWishlistDetails,
+        updateWishlistSlug,
         deleteWishlist,
         addGift,
         updateGift,

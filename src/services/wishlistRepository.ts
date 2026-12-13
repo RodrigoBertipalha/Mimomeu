@@ -6,8 +6,10 @@ import type {
   ReservationGuest,
   Wishlist,
   WishlistActivity,
+  WishlistAppearance,
 } from '../types/wishlist'
 import { normalizeWishlistActivity } from '../utils/activity'
+import { normalizeWishlistAppearance } from '../utils/appearance'
 import {
   normalizeGiftFundingMode,
   normalizeGiftKind,
@@ -54,6 +56,7 @@ type WishlistRow = {
   message: string
   public_slug: string
   list_kind: string
+  appearance: Partial<WishlistAppearance> | null
   gift_categories: string[]
   price_ranges: string[]
   activity_log: WishlistActivity[]
@@ -71,6 +74,7 @@ const WISHLIST_SELECT = `
   message,
   public_slug,
   list_kind,
+  appearance,
   gift_categories,
   price_ranges,
   activity_log,
@@ -161,6 +165,7 @@ function mapWishlist(row: WishlistRow): Wishlist {
     eventType: row.event_type ?? '',
     ownerName: row.owner_name ?? '',
     message: row.message ?? '',
+    appearance: normalizeWishlistAppearance(row.appearance, listKind),
     options: normalizeWishlistOptions(
       { categories: row.gift_categories, priceRanges: row.price_ranges },
       listKind
@@ -179,6 +184,7 @@ function mapPublicWishlist(value: Wishlist): Wishlist {
     ...value,
     listKind,
     message: value.message ?? '',
+    appearance: normalizeWishlistAppearance(value.appearance, listKind),
     options: normalizeWishlistOptions(value.options, listKind),
     gifts: (value.gifts ?? []).map((gift) => withGiftAvailability(gift) as Gift),
     activity: normalizeWishlistActivity(value.activity),
@@ -196,6 +202,7 @@ function wishlistDetailsPayload(value: Omit<Wishlist, 'gifts'>) {
     event_type: value.eventType || '',
     owner_name: value.ownerName || '',
     message: value.message || '',
+    appearance: normalizeWishlistAppearance(value.appearance, listKind),
     gift_categories: options.categories,
     price_ranges: options.priceRanges,
     activity_log: normalizeWishlistActivity(value.activity),
@@ -266,6 +273,22 @@ export async function updateRemoteWishlist(
     .select(WISHLIST_SELECT)
     .single()
 
+  if (error) throw error
+
+  return mapWishlist(data as unknown as WishlistRow)
+}
+
+export async function updateRemoteWishlistSlug(listId: string, slug: string) {
+  const { data, error } = await ensureSupabase()
+    .from('wishlists')
+    .update({ public_slug: slug })
+    .eq('id', listId)
+    .select(WISHLIST_SELECT)
+    .single()
+
+  if (error?.code === '23505') {
+    throw new Error('Esse endereço já está em uso. Escolha outro.')
+  }
   if (error) throw error
 
   return mapWishlist(data as unknown as WishlistRow)
@@ -380,12 +403,34 @@ export async function reserveRemotePublicGift(
 
   if (error) throw error
 
-  const result = data as { ok?: boolean; reason?: string } | null
+  const result = data as {
+    ok?: boolean
+    reason?: string
+    reservationId?: string
+    cancelToken?: string
+  } | null
 
   return {
     ok: Boolean(result?.ok),
+    reservationId: result?.reservationId ?? '',
+    cancelToken: result?.cancelToken ?? '',
     reason: (result?.reason ?? 'unknown') as ReservationFailureReason,
   }
+}
+
+/** Devolve false quando a reserva não existe mais (ex.: o dono já liberou). */
+export async function cancelRemotePublicReservation(
+  reservationId: string,
+  cancelToken: string
+) {
+  const { data, error } = await ensureSupabase().rpc(
+    'cancel_public_reservation',
+    { target_reservation_id: reservationId, reservation_token: cancelToken }
+  )
+
+  if (error) throw error
+
+  return Boolean((data as { ok?: boolean } | null)?.ok)
 }
 
 export type ReservationFailureReason =

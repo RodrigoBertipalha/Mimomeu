@@ -10,6 +10,7 @@ Ponto de partida para entender o projeto. Leia nesta ordem:
 | [fluxos.md](fluxos.md) | Cada caso de uso passo a passo, com as telas e funções envolvidas |
 | [ambiente.md](ambiente.md) | Como rodar localmente, variáveis de ambiente, deploy e Supabase |
 | [analise-2026-10.md](analise-2026-10.md) | Relatório de análise e testes (out/2026): bugs, riscos e recomendações |
+| [rodada-3-convite.md](rodada-3-convite.md) | Plano da rodada 3 ("convite + lista"), temas, prompts do GPT e pesquisa do importador por link |
 
 Documentos anteriores (mantidos):
 
@@ -19,9 +20,22 @@ Documentos anteriores (mantidos):
 
 ## Situação em 25/10/2026
 
-Rodadas 1 e 2 concluídas e testadas (ver [analise-2026-10.md](analise-2026-10.md)). As 9
-migrations em `supabase/migrations/` estão aplicadas no banco. Os dados atuais são de teste;
-o banco será resetado antes de abrir o app para mais pessoas.
+Rodadas 1 e 2 concluídas, testadas e publicadas em https://mimomeu.vercel.app (ver
+[analise-2026-10.md](analise-2026-10.md)). As 9 migrations existentes até então estão
+aplicadas no banco. Os dados atuais são de teste; o banco será resetado antes de abrir o app
+para mais pessoas.
+
+## Situação em 12/12/2026
+
+Rodada 3 ("convite + lista"): código das etapas 1 a 5 pronto e testado localmente, **ainda não
+publicado**. Para publicar, nesta ordem:
+
+1. rodar `supabase/migrations/202612120001_invite_round3.sql` no SQL Editor (a versão publicada
+   hoje continua funcionando depois dela; a versão nova **não** funciona sem ela);
+2. push na `main`;
+3. fazer a verificação do fim de [rodada-3-convite.md](rodada-3-convite.md).
+
+O Supabase pausou por inatividade entre outubro e dezembro e foi retomado em 12/12/2026.
 
 ## Resumo em uma frase
 

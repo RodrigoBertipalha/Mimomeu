@@ -23,6 +23,7 @@ produção com autenticação, banco remoto e compartilhamento público.
 - [x] Aplicar a migration `202610250001_reservation_limits.sql` (limites da reserva).
 - [x] Aplicar a migration `202610250002_gift_images_storage.sql` (bucket de fotos).
 - [x] Aplicar a migration `202610250003_gift_images_owner_select.sql` (exclusão de fotos).
+- [x] Aplicar a migration `202612120001_invite_round3.sql` (convite).
 - [x] Conferir se Auth por e-mail/senha está habilitado.
 - [x] Desativar confirmação de e-mail no Supabase Auth para o MVP.
 - [x] Configurar URLs de redirect do Supabase para localhost e domínio final.
@@ -79,8 +80,9 @@ produção com autenticação, banco remoto e compartilhamento público.
 
 - [x] Imagens dos presentes no Supabase Storage, comprimidas no navegador (25/10/2026).
 - [x] Estados da reserva: processando, confirmado e erro visível (24/10/2026).
-- [ ] Criar política de privacidade.
-- [ ] Criar termos simples de uso.
+- [x] Criar política de privacidade (12/12/2026; revisar o texto antes de divulgar).
+- [x] Criar termos simples de uso (12/12/2026; revisar o texto antes de divulgar).
+- [ ] Evitar que o Supabase pause por inatividade (plano Pro ou acesso periódico).
 - [ ] Adicionar observabilidade básica.
 - [ ] Criar uma forma simples de consultar mensagens de suporte recebidas.
 - [ ] Adicionar atalhos para presentes recentes e reservas recentes.

@@ -52,6 +52,7 @@ function getListDetails(
     eventType: list.eventType,
     ownerName: list.ownerName,
     message: list.message,
+    appearance: list.appearance,
     options,
     activity: list.activity,
     createdAt: list.createdAt,
@@ -245,6 +246,13 @@ function ListDetailPage() {
               Editar lista
             </button>
             <Link
+              to={`/list/${list.id}/convite`}
+              className="ui-button-secondary h-10 justify-center rounded-md px-4 text-xs"
+            >
+              <Icon name="star" className="h-4 w-4" />
+              Personalizar convite
+            </Link>
+            <Link
               to={list.publicSlug ? `/g/${list.publicSlug}` : `/list/${list.id}/guest`}
               className="ui-button-secondary h-10 justify-center rounded-md px-4 text-xs"
             >
@@ -422,6 +430,7 @@ function ListDetailPage() {
                     eventType: value.eventType,
                     ownerName: value.ownerName,
                     message: value.message,
+                    appearance: value.appearance,
                     options: normalizeWishlistOptions(
                       value.options,
                       value.listKind

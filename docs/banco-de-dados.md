@@ -1,10 +1,10 @@
 # Banco de dados (Supabase / Postgres)
 
 Projeto Supabase: **Mimo Meu** (`fzxrtoqmjlsgtoxywioj`, região us-west-2). Plano gratuito:
-**pausa após inatividade**; foi pausado e retomado em 24/10/2026.
+**pausa após inatividade**; foi pausado e retomado em 24/10/2026 e em 12/12/2026.
 
 Migrations em `supabase/migrations/`, aplicadas manualmente no SQL Editor e em ordem.
-Todas as 5 estão aplicadas (verificado via API em 24/10/2026).
+Todas estão aplicadas (a última, `202612120001_invite_round3`, conferida via API em 13/12/2026).
 
 | Migration | O que faz |
 | --- | --- |
@@ -17,6 +17,7 @@ Todas as 5 estão aplicadas (verificado via API em 24/10/2026).
 | `202610250001_reservation_limits` | tabela `reservation_attempts`; limites de tamanho e de 5 reservas por minuto por visitante |
 | `202610250002_gift_images_storage` | bucket `gift-images` e políticas de envio, atualização e exclusão na pasta do dono |
 | `202610250003_gift_images_owner_select` | política de leitura na pasta do dono (o Storage exige isso para conseguir apagar) |
+| `202612120001_invite_round3` | `appearance` do convite, nomes ocultos, formato do slug, `cancel_token`, RPCs `cancel_public_reservation` e `get_public_invite` |
 
 ## Storage
 
@@ -33,7 +34,10 @@ usada pelo app (o nome vem de `user_metadata`).
 **wishlists**: `owner_id`, `title`, `event_date`, `event_type`, `owner_name`, `message`,
 `public_slug` (único, gerado por trigger: `slug-do-titulo-xxxxxxxx`), `is_public` (sempre
 true, sem UI), `list_kind` (`gift` | `potluck`), `gift_categories[]`, `price_ranges[]`,
-`activity_log` (jsonb).
+`activity_log` (jsonb), `appearance` (jsonb, até 8.000 bytes: `theme`, `coverUrl`, `eventTime`,
+`locationName`, `locationAddress`, `dressCode`, `showCountdown`, `showGuestNames`).
+O `public_slug` pode ser trocado pelo dono; só aceita letras minúsculas, números e hífens, e não
+pode ter formato de uuid (as RPCs aceitam slug ou id).
 
 **gifts**: `wishlist_id`, `name`, `product_url`, `note`, `category`, `price_range`,
 `image_url` (base64 ou URL), `has_discount`, `priority` ('' | Baixa | Média | Alta),
@@ -41,7 +45,8 @@ true, sem UI), `list_kind` (`gift` | `potluck`), `gift_categories[]`, `price_ran
 (`physical` | `financial`), `funding_mode` (`full` | `shared`), `target_amount`.
 
 **reservations**: `wishlist_id`, `gift_id`, `guest_name`, `guest_contact`,
-`contribution_amount`. Várias por presente (a constraint unique foi removida).
+`contribution_amount`, `cancel_token` (uuid entregue só a quem reservou). Várias por presente
+(a constraint unique foi removida).
 
 **reservation_attempts**: `client_hash` (SHA-256 do IP do visitante; o IP em texto não é
 gravado), `created_at`. Uma linha por reserva bem-sucedida; linhas com mais de 1 hora são
@@ -63,7 +68,9 @@ então só se lê pelo painel do Supabase.
 ## Funções RPC (security definer)
 
 - `get_public_wishlist(slug_or_id)`: devolve a lista + presentes + reservas (sem contato)
-  em JSON camelCase. Aceita slug **ou** id.
+  em JSON camelCase. Aceita slug **ou** id. Com `showGuestNames` desligado, as reservas vêm com
+  nome vazio e valor 0 (os totais continuam certos). Sem valor gravado, o padrão é mostrar nomes
+  só na confraternização (espelhado em `src/utils/appearance.ts`).
 - `reserve_public_gift(slug_or_id, target_gift_id, guest_name, guest_contact, contribution_amount)`:
   trava a linha do presente (`for update`) e valida:
   - físico: `reservas < quantity_required`;
@@ -74,7 +81,11 @@ então só se lê pelo painel do Supabase.
   Depois insere a reserva e adiciona um item no `activity_log`. Retorna `{ok, reason}` com
   reason `guest_required` | `guest_too_long` | `contact_too_long` | `rate_limited` |
   `not_found` | `already_reserved` | `invalid_amount`.
+  Em caso de sucesso devolve também `reservationId` e `cancelToken`.
   Existe também uma versão com 4 argumentos, que chama a de 5 com valor 0.
+- `cancel_public_reservation(target_reservation_id, reservation_token)`: apaga a reserva se o
+  token conferir e registra no histórico. Retorna `{ok}` ou `{ok: false, reason: 'not_found'}`.
+- `get_public_invite(slug_or_id)`: só título, tipo, data, tema e capa, para a prévia do link.
 
 ## Triggers
 

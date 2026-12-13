@@ -14,6 +14,7 @@ type IconProps = {
     | 'mail'
     | 'log-out'
     | 'moon'
+    | 'pin'
     | 'plus'
     | 'search'
     | 'save'
@@ -47,6 +48,8 @@ const paths: Record<IconProps['name'], string> = {
   'log-out': 'M15 3h4v18h-4M10 17l5-5-5-5m5 5H3',
   moon:
     'M21 14.4A8.2 8.2 0 0 1 9.6 3 7 7 0 1 0 21 14.4Z',
+  pin:
+    'M19 10.5c0 5.5-7 10.5-7 10.5s-7-5-7-10.5a7 7 0 0 1 14 0Zm-7 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   plus: 'M12 5v14m7-7H5',
   search: 'm21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z',
   save:

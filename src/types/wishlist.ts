@@ -64,6 +64,27 @@ export type WishlistOptions = {
   priceRanges: string[]
 }
 
+export type InviteThemeId =
+  | 'casamento'
+  | 'cha-de-bebe'
+  | 'aniversario'
+  | 'moderno'
+  | 'festas'
+  | 'fim-de-ano'
+  | 'mimo'
+
+export type WishlistAppearance = {
+  /** Vazio: o tema é escolhido pelo tipo de evento. */
+  theme: InviteThemeId | ''
+  coverUrl: string
+  eventTime: string
+  locationName: string
+  locationAddress: string
+  dressCode: string
+  showCountdown: boolean
+  showGuestNames: boolean
+}
+
 export type Wishlist = {
   id: string
   publicSlug?: string
@@ -73,6 +94,7 @@ export type Wishlist = {
   eventType: string
   ownerName: string
   message: string
+  appearance: WishlistAppearance
   options: WishlistOptions
   gifts: Gift[]
   activity: WishlistActivity[]

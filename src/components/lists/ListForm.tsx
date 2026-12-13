@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import type { Wishlist, WishlistKind } from '../../types/wishlist'
 import {
+  defaultShowGuestNames,
+  normalizeWishlistAppearance,
+} from '../../utils/appearance'
+import {
   getListTypeConfig,
   normalizeWishlistKind,
 } from '../../utils/listTypes'
@@ -36,6 +40,7 @@ function createInitialState(): Wishlist {
     eventType: '',
     ownerName: '',
     message: '',
+    appearance: normalizeWishlistAppearance(null, 'gift'),
     options: createDefaultWishlistOptions('gift'),
     gifts: [],
     activity: [],
@@ -84,6 +89,10 @@ function ListForm({
       ...prev,
       listKind,
       eventType: config.defaultEventType,
+      appearance: {
+        ...prev.appearance,
+        showGuestNames: defaultShowGuestNames(listKind),
+      },
       options: createDefaultWishlistOptions(listKind),
     }))
     setFormError('')

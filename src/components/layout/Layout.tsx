@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Container from './Container'
 import Navbar from './Navbar'
 
@@ -7,7 +7,14 @@ type LayoutProps = {
   children: ReactNode
 }
 
+// O convite ocupa a página inteira, sem menu nem rodapé do app.
+const INVITE_PATH = /^\/(g\/[^/]+|list\/[^/]+\/guest)\/?$/
+
 function Layout({ children }: LayoutProps) {
+  const { pathname } = useLocation()
+
+  if (INVITE_PATH.test(pathname)) return <main>{children}</main>
+
   return (
     <div className="flex min-h-screen flex-col text-[var(--color-text)]">
       <Navbar />
@@ -29,9 +36,15 @@ function Layout({ children }: LayoutProps) {
               <Link to="/about" className="underline-offset-4 hover:underline">
                 Sobre
               </Link>
-              <span className="text-[var(--color-muted)]">
+              <Link
+                to="/privacidade"
+                className="underline-offset-4 hover:underline"
+              >
                 Privacidade
-              </span>
+              </Link>
+              <Link to="/termos" className="underline-offset-4 hover:underline">
+                Termos
+              </Link>
               <Link to="/support" className="underline-offset-4 hover:underline">
                 Suporte
               </Link>

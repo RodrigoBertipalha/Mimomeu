@@ -182,7 +182,9 @@ function GiftList({
                         : 'Valor cheio'
                     : normalizedListKind === 'potluck'
                       ? `Faltam ${availableCount}`
-                      : config.availableLabel}
+                      : quantity > 1
+                        ? `Faltam ${availableCount}`
+                        : config.availableLabel}
                 </span>
                 {config.showPriority && gift.priority ? (
                   <span className={`${badgeBase} ${priorityClass(gift.priority)}`}>
@@ -219,7 +221,9 @@ function GiftList({
                     ? `${contributionProgress}%`
                     : normalizedListKind === 'potluck'
                     ? `${reservedCount}/${quantity}`
-                    : 'Qtd: 1'}
+                    : quantity > 1
+                      ? `${reservedCount} de ${quantity}`
+                      : 'Qtd: 1'}
                 </span>
               </div>
 

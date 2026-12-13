@@ -25,9 +25,9 @@ Todos os itens foram implementados e retestados no Chrome:
 | P1 | Feito (25/10): fotos novas no Storage, comprimidas para 1200 px em WebP (teste: 3000×3000 virou 29 KB), botão "Remover foto", limpeza ao trocar, remover ou excluir. Migrations `202610250002` e `202610250003` |
 | RF1 | Feito (25/10): `WishlistProvider` com cache compartilhado; Home não busca de novo, Minhas listas e Detalhe abrem na hora e se atualizam em segundo plano |
 
-Rodada 2 concluída em 25/10/2026. Próximos candidatos (rodada 3): RF3 (layout no celular),
-F4 (quantidade em lista de presentes), F8 (esconder quem reservou), F5 (foto pelo link) e
-F7 (aviso por e-mail ao dono).
+Rodada 2 concluída em 25/10/2026. A rodada 3 virou o projeto "convite + lista" (RF3, F4, F6,
+F8 e F10 incluídos): plano em [rodada-3-convite.md](rodada-3-convite.md). O importador por
+link (F5) ficou para a rodada 4, com a pesquisa registrada no mesmo documento.
 
 Leitura completa do código (cerca de 7,4 mil linhas, 5 migrations) e teste no Chrome de 34 fluxos
 contra o Supabase de produção. Build e lint passam sem erros. Detalhe de cada fluxo em

@@ -19,6 +19,7 @@ export type WishlistContextValue = {
     details: Omit<Wishlist, 'gifts'>,
     activityType: WishlistActivityType
   ) => Promise<Wishlist>
+  updateWishlistSlug: (listId: string, slug: string) => Promise<Wishlist>
   deleteWishlist: (listId: string) => Promise<void>
   addGift: (listId: string, gift: Gift) => Promise<Wishlist>
   updateGift: (listId: string, gift: Gift) => Promise<Wishlist>

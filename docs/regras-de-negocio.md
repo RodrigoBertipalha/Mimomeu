@@ -11,7 +11,7 @@ Configurados em `src/utils/listTypes.ts` (textos e o que aparece no formulário)
 | Categorias padrão | Cozinha, Decoração, Casa | Pratos típicos, Bebidas, Descartáveis, Sobremesas, Apoio, Outros |
 | Faixas de preço | Até R$100 / 100–300 / 300–700 / Acima de 700 | desligadas |
 | Imagem, link, prioridade, desconto | sim | não |
-| Quantidade por item | sempre 1 | 1 a 99 ("total de reservas") |
+| Quantidade por item | 1 a 99 (financeiro: sempre 1) | 1 a 99 ("total de reservas") |
 | Presente financeiro | sim | não |
 | Progresso | presentes completos / total de presentes | vagas preenchidas / total de vagas |
 
@@ -19,12 +19,24 @@ O tipo só pode ser trocado em "Editar lista" enquanto a lista estiver vazia.
 
 ## Tipos de presente (`gift_kind`), só em listas de presentes
 
-- **Comum (`physical`):** uma pessoa reserva; o item fica "Reservado".
+- **Comum (`physical`):** cada pessoa reserva uma unidade; o item fica "Reservado" quando todas
+  forem reservadas. Na gestão, o progresso conta só os presentes completos.
 - **Financeiro (`financial`):** tem meta (`target_amount`, obrigatória > 0).
   - `full` (valor cheio): uma pessoa fecha o valor restante inteiro.
   - `shared` (em grupo): cada pessoa informa um valor até o que falta; completa quando a soma
     atinge a meta.
   - Não há pagamento: é só registro de compromisso. Valores aparecem arredondados ao real.
+
+## Convite
+
+- **Tema:** "Automático" usa o tema do tipo de evento (`src/themes/inviteThemes.ts`); o dono pode
+  fixar outro. "Outro" cai no tema Mimo Meu, sem ilustração.
+- **Capa:** a ilustração do tema ou uma foto enviada pelo dono.
+- **Contagem regressiva:** com horário mostra dias, horas e minutos; sem horário, só os dias. Some
+  quando o evento começa.
+- **Nomes de quem reservou:** por padrão, ocultos na lista de presentes e visíveis na
+  confraternização. O dono sempre vê.
+- **Endereço (`/g/...`):** 3 a 60 caracteres, único. Ao trocar, o endereço antigo para de funcionar.
 
 ## Disponibilidade (`src/utils/gifts.ts`, espelhada no SQL)
 
@@ -36,7 +48,8 @@ O tipo só pode ser trocado em "Editar lista" enquanto a lista estiver vazia.
 ## Reserva pelo convidado
 
 - Sem login. Nome obrigatório; telefone ou e-mail opcional.
-- O convidado não consegue desfazer a própria reserva; só o dono libera.
+- O convidado pode desfazer a própria reserva no mesmo aparelho: o token fica no `localStorage`
+  (`mimo-meu:minhas-reservas`). Em outro aparelho, só o dono libera.
 - Nome até 80 caracteres, contato até 120.
 - No máximo 5 reservas por minuto por visitante (por IP). Ao estourar, o modal continua aberto
   com a mensagem "Muitas reservas em sequência. Aguarde um minuto e tente de novo."
@@ -71,4 +84,3 @@ a tela de nova senha (evento `PASSWORD_RECOVERY` do Supabase).
 - Duplicar lista; reordenar presentes (`sort_order` existe mas não é usado).
 - Tornar lista privada (`is_public` sempre true).
 - Notificar o dono quando alguém reserva.
-- Página de privacidade (o link do rodapé é só texto).
