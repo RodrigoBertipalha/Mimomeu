@@ -21,7 +21,7 @@ produtos, que serve para:
 3. no futuro, oferecer **listas prontas** por tipo de evento (ex.: "Festa de natação",
    "Chá de casa nova até R$ 100").
 
-Isso absorve a rodada 4 já registrada em `docs/rodada-3-convite.md` (importar itens por link):
+Isso absorve a rodada 4 já registrada em `docs/historico/rodada-3-convite.md` (importar itens por link):
 o importador e o link de afiliado dependem da mesma coisa, que é reconhecer a loja e o código
 do produto.
 
@@ -137,7 +137,7 @@ Somar, quando exigido, o aviso oficial de cada programa (ex.: a frase da Amazon)
    `src/services/wishlistRepository.ts`, nunca nos componentes). Atualizar a RPC
    `get_public_wishlist` se precisar devolver `store`. Documentar em `docs/banco-de-dados.md`.
 5. **Importador (a rodada 4 original):** ao colar o link no `GiftForm`, preencher nome, foto e
-   preço com o `api/link-preview` planejado em `docs/rodada-3-convite.md` (Open Graph +
+   preço com o `api/link-preview` planejado em `docs/historico/rodada-3-convite.md` (Open Graph +
    JSON-LD; Microlink como reserva). Para a Amazon, não raspar: só preencher se/quando a API
    oficial estiver disponível; senão o dono preenche à mão.
 

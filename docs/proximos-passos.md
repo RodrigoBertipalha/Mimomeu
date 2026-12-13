@@ -46,7 +46,8 @@ Hoje, do Mercado Livre só vem o nome que está no link. Objetivo: nome, foto e 
       por hora. Precisa do domínio.
 - [ ] Ver erros do site e ler as mensagens de suporte sem entrar no Supabase (M).
 - [ ] Captcha ou outra proteção extra nas reservas (M).
-- [ ] Resetar o banco, que só tem dados de teste (P). Por último e com confirmação.
+- [ ] Resetar o banco, que só tem dados de teste (P). Por último e com confirmação. Aproveitar para
+      juntar as migrations num único arquivo inicial e testar num projeto vazio.
 
 ## 4. Afiliados ([plano completo](rodada-4-afiliados-e-catalogo.md))
 

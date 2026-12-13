@@ -6,6 +6,11 @@ Projeto Supabase: **Mimo Meu** (`fzxrtoqmjlsgtoxywioj`, região us-west-2). Plan
 Migrations em `supabase/migrations/`, aplicadas manualmente no SQL Editor e em ordem.
 Todas estão aplicadas (a última, `202612120001_invite_round3`, conferida via API em 13/12/2026).
 
+Os arquivos são o histórico do banco: não edite nem junte os já aplicados. A hora de consolidar tudo
+num único arquivo inicial é no reset do banco, antes de abrir para mais pessoas.
+`get_public_wishlist` e `reserve_public_gift` foram reescritas várias vezes; vale a versão mais
+recente, em `202612120001`.
+
 | Migration | O que faz |
 | --- | --- |
 | `202606140001_initial_schema` | tabelas base, slug público, RLS, RPCs de leitura e reserva |

@@ -1,5 +1,8 @@
 # Rodada 3 — "Convite + lista"
 
+> **Documento encerrado**, mantido para consulta. O que falta está em
+> [proximos-passos.md](../proximos-passos.md).
+
 Planejada em 25/10/2026. Estado: **etapas 0 a 5 publicadas em 13/12/2026.**
 O editor e a foto de capa foram testados logado, no localhost com o banco real.
 
@@ -167,7 +170,7 @@ com `compressImage` e `uploadGiftImage`) → Detalhes (horário, local, traje) �
 
 ## Rodada 4 (registrada) — Importar itens por link
 
-Absorvida pela Etapa 2 de [rodada-4-afiliados-e-catalogo.md](rodada-4-afiliados-e-catalogo.md).
+Absorvida pela Etapa 2 de [rodada-4-afiliados-e-catalogo.md](../rodada-4-afiliados-e-catalogo.md).
 
 Pesquisa de 25/10/2026:
 

@@ -5,10 +5,8 @@
 - **Front:** React 19 + TypeScript + Vite 8 + Tailwind 3 + React Router 7.
 - **Backend:** Supabase (Auth e-mail/senha + Google, Postgres com RLS, funções RPC).
   Não há servidor próprio.
-- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`). As
-  funções de servidor são `api/invite.ts`, que monta a prévia do link para WhatsApp e afins, `api/keep-alive.ts`,
-  chamada por cron para o Supabase não pausar, e `api/link-preview.ts`, que lê o link de um produto.
-  Domínio atual: `mimomeu.vercel.app`.
+- **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`), com três
+  funções em `api/`. Domínio atual: `mimomeu.vercel.app`.
 
 ## Pastas
 
@@ -18,7 +16,9 @@ src/
   main.tsx                entrada; recarrega a aba se um deploy trocou os arquivos das páginas
   lib/supabase.ts         cria o cliente (vite.config.js injeta URL e chave, aceitando vários nomes)
   auth/                   AuthProvider (sessão, login, cadastro, Google, editar conta)
-  hooks/useWishlist.ts    "cérebro" do app: decide remoto x local e expõe as ações
+  hooks/
+    WishlistProvider.tsx  guarda as listas do dono e as ações (criar, editar, liberar...)
+    useWishlist.ts        acesso a esse contexto
   services/
     wishlistRepository.ts todas as chamadas ao Supabase de listas/presentes/reservas
     linkPreview.ts        dados do produto a partir do link (api/link-preview.ts)
@@ -35,7 +35,7 @@ src/
     date.ts               formata datas de evento (dd/mm/aaaa ou "12 de dezembro de 2026")
     image.ts              comprime fotos no navegador (1200 px, WebP; JPEG na capa)
     share/share.ts        link público, mensagem de WhatsApp/e-mail
-  pages/                  Home, Login, Minhas listas, Detalhe, Convidado, Suporte, Sobre
+  pages/                  uma por rota (ver abaixo)
   components/             formulários, cards, modais, layout
 supabase/
   migrations/             schema completo (aplicar em ordem no SQL Editor)
@@ -43,7 +43,8 @@ api/invite.ts             prévia do link (og:title, og:image); só robôs passa
 api/link-preview.ts       nome, preço e foto de um link de loja; exige login
 api/keep-alive.ts         consulta leve ao banco, 3 vezes por dia (cron do vercel.json)
 public/invites/<tema>/    capa.webp, ornamento.webp e capa-link.jpg
-design/                   protótipos HTML/PNG (Stitch) usados como referência visual
+scripts/                  casos de teste da leitura de links (node)
+design/                   ilustrações originais dos convites em PNG (fora do git, só no computador)
 ```
 
 ## Rotas

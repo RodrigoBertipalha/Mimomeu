@@ -25,7 +25,16 @@ O tipo só pode ser trocado em "Editar lista" enquanto a lista estiver vazia.
   - `full` (valor cheio): uma pessoa fecha o valor restante inteiro.
   - `shared` (em grupo): cada pessoa informa um valor até o que falta; completa quando a soma
     atinge a meta.
-  - Não há pagamento: é só registro de compromisso. Valores aparecem arredondados ao real.
+  - Não há pagamento: é só registro de compromisso. Os centavos aparecem quando existem.
+
+## Preencher pelo link da loja
+
+- Colar o link no formulário busca nome, foto e preço. O preço vira a faixa da lista ou, em presente
+  financeiro, a meta.
+- Só preenche o que está vazio ou veio do link anterior; o que a pessoa digitou não é trocado.
+- Lojas que bloqueiam a leitura (Mercado Livre, Magalu, Shopee): usa o nome escrito no link, com
+  aviso para conferir. Da Amazon a página nunca é aberta, por regra do programa de afiliados.
+- A foto também pode ser colada com Ctrl+V.
 
 ## Convite
 

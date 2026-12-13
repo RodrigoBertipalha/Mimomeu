@@ -17,8 +17,11 @@ npx tsc --noEmit -p tsconfig.app.json   # o build NÃO checa tipos; rode isto à
 npm run build
 ```
 
-Não há testes automatizados. Antes de dar algo por pronto, rode lint, tsc e build e teste a
-tela no navegador, em desktop e em 390 px de largura.
+Só a leitura de links tem casos de teste:
+`node --experimental-strip-types scripts/testar-link-preview.mjs`.
+
+Antes de dar algo por pronto, rode lint, tsc e build e teste a tela no navegador, em desktop e em
+390 px de largura.
 
 ## Documentação
 
@@ -27,10 +30,10 @@ tela no navegador, em desktop e em 390 px de largura.
 - `docs/arquitetura.md`: pastas, rotas e fluxo de dados
 - `docs/banco-de-dados.md`: tabelas, RLS, RPCs e migrations
 - `docs/regras-de-negocio.md`: tipos de lista e de presente, reservas, limites
-- `docs/rodada-3-convite.md`: rodada "convite + lista" (publicada) e a rodada 4
+- `docs/proximos-passos.md`: o que falta, em ordem de prioridade
+- `docs/rodada-4-afiliados-e-catalogo.md`: plano em andamento e regras das lojas
 
-Se o `README.md` da raiz divergir de `docs/`, vale `docs/`: ele ainda cita o modo offline com
-localStorage e a função `reserve-gift`, que não existem mais.
+`docs/historico/` guarda documentos encerrados; não use como referência do estado atual.
 
 Forma de trabalho: um item por vez, testado, com os docs atualizados ao fim de cada item.
 
@@ -46,5 +49,6 @@ Forma de trabalho: um item por vez, testado, com os docs atualizados ao fim de c
   `api/invite.ts`.
 - Chamadas de listas, presentes e reservas ao Supabase ficam em
   `src/services/wishlistRepository.ts`, não nos componentes.
+- As funções de `api/` rodam na Vercel e também no `npm run dev` (não no `npm run preview`).
 - Worktrees novas não trazem `.env.local` nem `node_modules`: copie o primeiro da pasta
   principal e rode `npm install`. Sem o `.env.local`, o app mostra "Supabase não configurado".

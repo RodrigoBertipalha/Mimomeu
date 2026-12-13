@@ -1,5 +1,8 @@
 # Checklist de Produção - Mimo Meu
 
+> **Documento encerrado**, mantido para consulta. O que falta está em
+> [proximos-passos.md](../proximos-passos.md).
+
 Use este arquivo como controle do que já foi preparado para colocar o MVP em
 produção com autenticação, banco remoto e compartilhamento público.
 

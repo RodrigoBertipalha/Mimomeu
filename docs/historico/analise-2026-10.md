@@ -1,5 +1,8 @@
 # Análise e testes do Mimo Meu (24/10/2026)
 
+> **Documento encerrado**, mantido para consulta. O que falta está em
+> [proximos-passos.md](../proximos-passos.md).
+
 ## Status da rodada 1 (concluída em 24/10/2026)
 
 Todos os itens foram implementados e retestados no Chrome:
@@ -31,7 +34,7 @@ link (F5) ficou para a rodada 4, com a pesquisa registrada no mesmo documento.
 
 Leitura completa do código (cerca de 7,4 mil linhas, 5 migrations) e teste no Chrome de 34 fluxos
 contra o Supabase de produção. Build e lint passam sem erros. Detalhe de cada fluxo em
-[fluxos.md](fluxos.md).
+[fluxos.md](../fluxos.md).
 
 **Esforço:** P = horas · M = 1 a 2 dias · G = 3 dias ou mais.
 

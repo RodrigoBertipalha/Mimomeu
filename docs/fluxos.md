@@ -1,8 +1,8 @@
 # Fluxos e casos de uso
 
-Status atual depois das rodadas 1 e 2 (testes no Chrome contra o Supabase de produção em
-24 e 25/10/2026): ✅ funciona · ⚠️ funciona com ressalva · ❌ não existe.
-Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
+✅ funciona · ⚠️ funciona com ressalva. Testes no Chrome contra o Supabase de produção em 24 e
+25/10/2026, com acréscimos até 13/12/2026. Os códigos (B1, F2...) apontam para
+[historico/analise-2026-10.md](historico/analise-2026-10.md).
 
 ## Dono da lista (logado)
 
@@ -10,14 +10,15 @@ Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
 | --- | --- | --- | --- |
 | 1 | Entrar com Google | `/login` → AuthProvider.signInWithGoogle | ✅ nome e foto do Google no menu (B6) |
 | 2 | Entrar ou criar conta por e-mail | `/login` | ✅ pelo código; não testado (usamos Google) |
-| 3 | Esqueci minha senha | `/login?mode=forgot` | ✅ pedido do link testado; ⚠️ a tela de nova senha (aberta pelo link do e-mail) ainda precisa de teste com e-mail real (F3) |
+| 3 | Esqueci minha senha | `/login?mode=forgot` | ✅ testado com e-mail real em dez/2026 (F3) |
 | 4 | Criar lista de presentes | `/list?new=1` → ListForm → createRemoteWishlist | ✅ |
 | 5 | Criar confraternização | idem, tipo "Confraternização" | ✅ |
 | 6 | Adicionar categoria nova | ListOptionsEditor | ✅ |
 | 7 | Editar categoria existente | ListOptionsEditor | ✅ aceita espaço e não some ao apagar (B1) |
 | 8 | Editar dados da lista | "Editar lista" → updateRemoteWishlist | ✅ |
 | 9 | Trocar o tipo da lista | "Editar lista" | ✅ só com a lista vazia (B7) |
-| 10 | Adicionar presente com foto | GiftForm → Storage + addRemoteGift | ✅ "Salvando…", sem duplicar (B8); foto comprimida no Storage (P1). Colar o link da loja preenche nome, preço e foto (api/link-preview); a foto também pode ser colada |
+| 10 | Adicionar presente com foto | GiftForm → Storage + addRemoteGift | ✅ "Salvando…", sem duplicar (B8); foto comprimida no Storage (P1) |
+| 10a | Preencher colando o link da loja | GiftForm → api/link-preview | ✅ no localhost; ⚠️ em produção falta testar logado |
 | 11 | Trocar ou remover a foto | GiftForm | ✅ arquivo antigo apagado do Storage (P1) |
 | 12 | Validar link do produto | GiftForm.isValidUrl | ✅ |
 | 13 | Adicionar presente financeiro (meta obrigatória) | GiftForm | ✅ |
