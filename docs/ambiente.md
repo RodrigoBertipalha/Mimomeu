@@ -26,6 +26,9 @@ VITE_SUPABASE_ANON_KEY=<publishable key, sb_publishable_...>
 - Sem as variáveis, o app mostra "Supabase não configurado" e as rotas de gestão ficam
   bloqueadas.
 
+O `npm run dev` também atende `/api/*` com os arquivos de `api/` (plugin `local-api` do
+`vite.config.js`). O `npm run preview` não.
+
 ## Testar no celular sem publicar
 
 Com o `npm run dev` rodando, abra um túnel público (sem conta, gratuito):

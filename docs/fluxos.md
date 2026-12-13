@@ -17,7 +17,7 @@ Os códigos (B1, F2...) apontam para [analise-2026-10.md](analise-2026-10.md).
 | 7 | Editar categoria existente | ListOptionsEditor | ✅ aceita espaço e não some ao apagar (B1) |
 | 8 | Editar dados da lista | "Editar lista" → updateRemoteWishlist | ✅ |
 | 9 | Trocar o tipo da lista | "Editar lista" | ✅ só com a lista vazia (B7) |
-| 10 | Adicionar presente com foto | GiftForm → Storage + addRemoteGift | ✅ "Salvando…", sem duplicar (B8); foto comprimida no Storage (P1) |
+| 10 | Adicionar presente com foto | GiftForm → Storage + addRemoteGift | ✅ "Salvando…", sem duplicar (B8); foto comprimida no Storage (P1). Colar o link da loja preenche nome, preço e foto (api/link-preview); a foto também pode ser colada |
 | 11 | Trocar ou remover a foto | GiftForm | ✅ arquivo antigo apagado do Storage (P1) |
 | 12 | Validar link do produto | GiftForm.isValidUrl | ✅ |
 | 13 | Adicionar presente financeiro (meta obrigatória) | GiftForm | ✅ |

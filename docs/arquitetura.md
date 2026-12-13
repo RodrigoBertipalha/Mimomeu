@@ -6,8 +6,8 @@
 - **Backend:** Supabase (Auth e-mail/senha + Google, Postgres com RLS, funções RPC).
   Não há servidor próprio.
 - **Deploy:** Vercel (SPA com rewrite de tudo para `index.html`, ver `vercel.json`). As
-  funções de servidor são `api/invite.ts`, que monta a prévia do link para WhatsApp e afins, e
-  `api/keep-alive.ts`, chamada por cron para o Supabase não pausar.
+  funções de servidor são `api/invite.ts`, que monta a prévia do link para WhatsApp e afins, `api/keep-alive.ts`,
+  chamada por cron para o Supabase não pausar, e `api/link-preview.ts`, que lê o link de um produto.
   Domínio atual: `mimomeu.vercel.app`.
 
 ## Pastas
@@ -21,6 +21,7 @@ src/
   hooks/useWishlist.ts    "cérebro" do app: decide remoto x local e expõe as ações
   services/
     wishlistRepository.ts todas as chamadas ao Supabase de listas/presentes/reservas
+    linkPreview.ts        dados do produto a partir do link (api/link-preview.ts)
     supportRepository.ts  envio de mensagem de suporte
   themes/inviteThemes.ts  temas do convite (cores, fontes, imagens) e tema por tipo de evento
   utils/
@@ -39,6 +40,7 @@ src/
 supabase/
   migrations/             schema completo (aplicar em ordem no SQL Editor)
 api/invite.ts             prévia do link (og:title, og:image); só robôs passam por aqui
+api/link-preview.ts       nome, preço e foto de um link de loja; exige login
 api/keep-alive.ts         consulta leve ao banco, 3 vezes por dia (cron do vercel.json)
 public/invites/<tema>/    capa.webp, ornamento.webp e capa-link.jpg
 design/                   protótipos HTML/PNG (Stitch) usados como referência visual

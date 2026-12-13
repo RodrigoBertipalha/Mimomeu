@@ -80,8 +80,9 @@ produção com autenticação, banco remoto e compartilhamento público.
 
 - [x] Imagens dos presentes no Supabase Storage, comprimidas no navegador (25/10/2026).
 - [x] Estados da reserva: processando, confirmado e erro visível (24/10/2026).
-- [x] Criar política de privacidade (12/12/2026; revisar o texto antes de divulgar).
-- [x] Criar termos simples de uso (12/12/2026; revisar o texto antes de divulgar).
+- [x] Criar política de privacidade (13/12/2026, com afiliados; revisar o texto antes de divulgar).
+- [x] Criar termos simples de uso (13/12/2026, com afiliados; revisar o texto antes de divulgar).
+- [ ] Incluir na Privacidade o nome e o e-mail de contato do responsável pelo app.
 - [x] Acesso periódico para o Supabase não pausar: `api/keep-alive.ts` (13/12/2026).
 - [ ] Conferir nos logs de cron da Vercel, após o deploy, se o `keep-alive` responde 200.
 - [x] Dividir o JavaScript por página (13/12/2026).

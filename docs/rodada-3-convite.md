@@ -167,6 +167,8 @@ com `compressImage` e `uploadGiftImage`) → Detalhes (horário, local, traje) �
 
 ## Rodada 4 (registrada) — Importar itens por link
 
+Absorvida pela Etapa 2 de [rodada-4-afiliados-e-catalogo.md](rodada-4-afiliados-e-catalogo.md).
+
 Pesquisa de 25/10/2026:
 
 - Acesso direto: Mobly, Tok&Stok e Mercado Livre liberam; num produto da Mobly saíram nome,
